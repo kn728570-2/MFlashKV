@@ -1,0 +1,36 @@
+name: Portable I/O contract qualification
+on:
+  pull_request:
+    paths:
+      - 'tests/contract/**'
+      - 'include/mflashkv/batch.hpp'
+      - 'API_IOLINK.md'
+      - '.github/workflows/portable-io-contract.yml'
+  push:
+    branches: [main, 'research/portable-contract-r01']
+    paths:
+      - 'tests/contract/**'
+      - 'include/mflashkv/batch.hpp'
+      - 'API_IOLINK.md'
+      - '.github/workflows/portable-io-contract.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: CPU ABI and publication contract
+        run: python3 tests/contract/run_qualification.py --report "$RUNNER_TEMP/qualification_report.json"
+      - name: Preserve qualification evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: portable-io-contract-qualification
+          path: ${{ runner.temp }}/qualification_report.json
+          if-no-files-found: error
+          retention-days: 30
